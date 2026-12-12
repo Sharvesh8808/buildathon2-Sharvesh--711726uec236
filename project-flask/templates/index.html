@@ -1,23 +1,161 @@
-{% extends "base.html" %}
+@'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session 2 · Flask Guestbook</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 660px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    nav {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    nav a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    nav a:hover { text-decoration: underline; }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; }
+    .subtitle { color: #94a3b8; margin: 0 0 24px; font-size: 0.95rem; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    label:first-of-type { margin-top: 0; }
+    input, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .submit-btn {
+      margin-top: 16px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #3b82f6;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .submit-btn:hover { background: #2563eb; }
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      color: #f1f5f9;
+    }
+    .entry {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-left: 4px solid #38bdf8;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .entry-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .author { font-weight: 700; color: #f8fafc; }
+    .time { font-size: 0.8rem; color: #94a3b8; }
+    .msg { margin-top: 6px; color: #cbd5e1; white-space: pre-wrap; }
+    .delete-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      border-color: #f87171;
+      color: #fca5a5;
+    }
+    .empty {
+      color: #94a3b8;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">Guestbook</a>
+    <a href="/about">About</a>
+  </nav>
 
-{% block content %}
-  <!-- TODO: your page title and description -->
-  <h1>🚀 My Project</h1>
-  <p>TODO: say in one sentence what your website does.</p>
+  <h1>Guestbook</h1>
+  <p class="subtitle">Leave a message below — powered by Flask GET &amp; POST routes.</p>
 
-  <!-- A form: name="item" is what Flask reads with request.form.get("item") -->
-  <form action="{{ url_for('add') }}" method="post">
-    <input type="text" name="item" placeholder="Type something" required>
-    <button type="submit">Add</button>
-  </form>
+  <div class="card">
+    <form method="POST" action="/">
+      <label for="name">Your Name</label>
+      <input type="text" id="name" name="name" placeholder="e.g. Sharvesh" required />
 
-  <!-- Show the list (a Python loop inside HTML) -->
-  <h2>Items ({{ items|length }})</h2>
-  <ul>
-    {% for item in items %}
-      <li>{{ item }}</li>
-    {% else %}
-      <li>Nothing yet. Add something above!</li>
-    {% endfor %}
-  </ul>
-{% endblock %}
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="3" placeholder="Write something for the guestbook..." required></textarea>
+
+      <button type="submit" class="submit-btn">Sign Guestbook</button>
+    </form>
+  </div>
+
+  <h2>Messages ({{ entries|length }})</h2>
+
+  {% for entry in entries %}
+    <div class="entry">
+      <div>
+        <div class="entry-header">
+          <span class="author">{{ entry.name }}</span>
+          <span class="time">{{ entry.timestamp }}</span>
+        </div>
+        <div class="msg">{{ entry.message }}</div>
+      </div>
+      <form method="POST" action="/delete/{{ entry.id }}">
+        <button type="submit" class="delete-btn" title="Delete message">Delete</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="empty">No entries yet. Be the first to sign the guestbook!</p>
+  {% endfor %}
+</body>
+</html>
+'@ | Set-Content -Path "session2\templates\index.html" -Encoding UTF8

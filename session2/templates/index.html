@@ -1,21 +1,75 @@
 <!DOCTYPE html>
 <html>
-<head><title>Guestbook</title></head>
+
+<head>
+    <title>Guestbook</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #2563eb;
+            text-align: center;
+        }
+
+        form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
 <body>
-  <h1>📖 Buildathon Guestbook</h1>
-  <p><a href="/about">About</a> · <a href="/hello/Buildathon">Say hello</a></p>
+    <h1>Buildathon Guestbook</h1>
+    <p><a href="/about">About</a> · <a href="/hello/Buildathon">Say hello</a></p>
 
-  <form action="/sign" method="post">
-    <input name="name" placeholder="Your name" required>
-    <textarea name="message" placeholder="Write something nice…" required></textarea>
-    <button type="submit">Sign the guestbook</button>
-  </form>
+    <form action="/sign" method="post">
+        <input name="name" placeholder="Your name" required>
+        <textarea name="message" placeholder="Write something nice…" required></textarea>
+        <button type="submit">Sign the guestbook</button>
+    </form>
 
-  <h2>Messages ({{ messages|length }})</h2>
-  {% for m in messages|reverse %}
+    <h2>Messages ({{ messages|length }})</h2>
+    {% for m in messages|reverse %}
     <p><strong>{{ m.name }}</strong>: {{ m.message }}</p>
-  {% else %}
+    {% else %}
     <p>No messages yet. Be the first!</p>
-  {% endfor %}
+    {% endfor %}
 </body>
+
 </html>

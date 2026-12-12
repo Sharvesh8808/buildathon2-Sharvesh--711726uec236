@@ -13,41 +13,59 @@ Folders:
     templates/   your HTML pages (base.html = the shared layout)
     static/      your CSS (and images)
 """
+from datetime import datetime
 from flask import Flask, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 
-# ---------- Data ----------
-# A simple list instead of a database. It's emptied when the server restarts, which is fine for today.
-# TODO: rename it and store what your app needs (dicts are handy: {"name": ..., "rating": ...})
-items = []
+# In-memory storage for guestbook messages
+entries = [
+    {
+        "id": 1,
+        "name": "Sharvesh",
+        "message": "Welcome to the Session 2 Guestbook!",
+        "timestamp": "Just now",
+    }
+]
 
 
-# ---------- Pages ----------
-@app.route("/")
-def home():
-    # TODO: pass whatever your page needs to show
-    return render_template("index.html", items=items)
+@app.route("/", methods=["GET", "POST"])
+def index():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        message = request.form.get("message", "").strip()
+
+        if name and message:
+            entries.insert(
+                0,
+                {
+                    "id": len(entries) + 1,
+                    "name": name,
+                    "message": message,
+                    "timestamp": datetime.now().strftime("%I:%M %p · %b %d"),
+                },
+            )
+        return redirect(url_for("index"))
+
+    return render_template("index.html", entries=entries)
 
 
-@app.route("/add", methods=["POST"])
-def add():
-    # The form's <input name="item"> arrives here
-    item = request.form.get("item", "").strip()
-    if item:
-        items.append(item)
-    return redirect(url_for("home"))   # go back to the home page
+@app.route("/delete/<int:entry_id>", methods=["POST"])
+def delete_entry(entry_id):
+    global entries
+    entries = [e for e in entries if e["id"] != entry_id]
+    return redirect(url_for("index"))
 
 
 @app.route("/about")
 def about():
-    return render_template("about.html")
-
-
-# TODO: add your own routes here, for example:
-# @app.route("/stats")
-# def stats():
-#     return render_template("stats.html", ...)
+    return """
+    <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px;">
+        <h1>About This Guestbook</h1>
+        <p>Built with Python & Flask in Session 2 (request → route → response).</p>
+        <a href="/">← Back to Guestbook</a>
+    </div>
+    """
 
 
 if __name__ == "__main__":
